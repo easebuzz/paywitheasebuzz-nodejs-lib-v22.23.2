@@ -1,0 +1,22 @@
+{
+  "name": "easebuzz-nodejs-kit",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Easebuzz Payment Gateway Node.js Integration Kit",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file=.env index.js",
+    "dev": "node --env-file=.env --watch index.js",
+    "test": "node --env-file=.env --test"
+  },
+  "author": "Easebuzz",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-rate-limit": "^8.5.2",
+    "helmet": "^8.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction Date V2 - Easebuzz</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+  <style>
+    /* Wrapper to position the calendar emoji inside the input field */
+    .date-field-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .date-field-wrapper input[type="text"] {
+      width: 100%;
+      padding-right: 38px; /* Room for the calendar icon */
+      box-sizing: border-box;
+    }
+
+    .calendar-trigger-btn {
+      position: absolute;
+      right: 10px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      user-select: none;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Keep the native HTML5 date input hidden and accessible only by trigger */
+    .hidden-native-picker {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+      border: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <a href="/public/index.html"><img src="/public/images/Easebuzz_Logo_ White_Text.svg" alt="Easebuzz"></a>
+    </div>
+    <div class="nav-right">
+      <div class="toggle-container">
+        <span>Auto Fill Data</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="autoFillDataToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <a href="/public/index.html">Back</a>
+    </div>
+  </div>
+
+  <div class="main-form">
+    <h2><a href="https://docs.easebuzz.in/" target="_blank">Transaction Date API ↗</a></h2>
+
+    <form action="/easebuzz?api_name=transaction_date" method="POST">
+      <h3>Mandatory Parameters</h3>
+      <div class="mandatory-data">
+        <div class="form-field">
+          <label>Start Date (DD-MM-YYYY)<sup>*</sup></label>
+          <div class="date-field-wrapper">
+            <input 
+              type="text" 
+              id="startDateText"
+              name="start_date" 
+              placeholder="01-05-2025" 
+              required 
+              pattern="^\d{2}-\d{2}-\d{4}$" 
+              title="Date format: DD-MM-YYYY"
+            >
+            <span 
+              class="calendar-trigger-btn" 
+              onclick="triggerDatePicker('startDatePicker')" 
+              title="Pick a date"
+            >📅</span>
+            <input 
+              type="date" 
+              id="startDatePicker" 
+              class="hidden-native-picker" 
+              tabindex="-1"
+              onchange="format('startDatePicker', 'startDateText')"
+            >
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>End Date (DD-MM-YYYY)<sup>*</sup></label>
+          <div class="date-field-wrapper">
+            <input 
+              type="text" 
+              id="endDateText"
+              name="end_date" 
+              placeholder="10-05-2025" 
+              required 
+              pattern="^\d{2}-\d{2}-\d{4}$" 
+              title="Date format: DD-MM-YYYY"
+            >
+            <span 
+              class="calendar-trigger-btn" 
+              onclick="triggerDatePicker('endDatePicker')" 
+              title="Pick a date"
+            >📅</span>
+            <input 
+              type="date" 
+              id="endDatePicker" 
+              class="hidden-native-picker" 
+              tabindex="-1"
+              onchange="format('endDatePicker', 'endDateText')"
+            >
+          </div>
+        </div>
+      </div>
+
+      <h3>Optional Parameters</h3>
+      <div class="optional-data">
+        <div class="form-field">
+          <label>Merchant Email</label>
+          <input type="email" name="merchant_email" placeholder="merchant@example.com">
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">Get Transactions</button>
+    </form>
+  </div>
+
+  <script src="/public/js/form-validation.js"></script>
+  <script>
+    // Open native browser calendar popup on emoji click
+    function triggerDatePicker(datePickerElementId) {
+      const nativeDatePicker = document.getElementById(datePickerElementId);
+      if (nativeDatePicker && nativeDatePicker.showPicker) {
+        nativeDatePicker.showPicker();
+      } else if (nativeDatePicker) {
+        nativeDatePicker.focus();
+      }
+    }
+
+    // Convert YYYY-MM-DD from datepicker to DD-MM-YYYY required by Easebuzz
+    function format(datePickerElementId, formattedDateInputId) {
+      const nativeDatePicker = document.getElementById(datePickerElementId);
+      const formattedDateInput = document.getElementById(formattedDateInputId);
+      if (!nativeDatePicker || !nativeDatePicker.value || !formattedDateInput) return;
+
+      const [year, month, day] = nativeDatePicker.value.split('-');
+      formattedDateInput.value = `${day}-${month}-${year}`;
+
+      // Dispatch change events to trigger form-validation.js if active
+      formattedDateInput.dispatchEvent(new Event('input', { bubbles: true }));
+      formattedDateInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // Populate or clear sample date values when toggle state changes
+    const autofill = document.getElementById('autoFillDataToggle');
+    autofill.addEventListener('change', function () {
+      const transactionDateForm = document.querySelector('form');
+      if (this.checked) {
+        transactionDateForm.start_date.value = '01-05-2025';
+        transactionDateForm.end_date.value = '10-05-2025';
+      } else {
+        transactionDateForm.reset();
+      }
+    });
+  </script>
+</body>
+</html>
